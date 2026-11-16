@@ -21,8 +21,8 @@ export async function saveReferral(r: Referral): Promise<string> {
       sql: `INSERT INTO referrals (
               submission_id, referrer_type, referrer_name, referrer_org_role, referrer_phone, referrer_email,
               participant_name, participant_preferred_contact, participant_phone, participant_email, participant_suburb,
-              plan_type, service, reason, consent, consent_at, heard_via)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?)
+              plan_type, plan_manager, service, reason, consent, consent_at, heard_via)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?)
             ON CONFLICT (submission_id) DO NOTHING`,
       params: [
         r.submissionId,
@@ -37,6 +37,7 @@ export async function saveReferral(r: Referral): Promise<string> {
         self ? r.referrerEmail : r.participantEmail,
         r.participantSuburb,
         r.planType,
+        r.planType === "plan_managed" ? (r.planManager ?? null) : null,
         r.service,
         r.reason,
         r.heardVia ?? null,

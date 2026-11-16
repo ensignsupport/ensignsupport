@@ -7,7 +7,7 @@
 // not here, because Playwright starts both servers at the same time.
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
-import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 // Wrangler is run through Node rather than its .cmd shim: Windows refuses to
@@ -29,14 +29,16 @@ rmSync(state, { recursive: true, force: true });
 mkdirSync(state, { recursive: true });
 
 if (!broken) {
-  const applied = spawnSync(
-    process.execPath,
-    [WRANGLER, "d1", "execute", "ensign-support", "--local", "--persist-to", state, "--file", "migrations/0001_schema.sql", "-y"],
-    { stdio: "inherit" },
-  );
-  if (applied.status !== 0) {
-    console.error("Could not set up the test database.");
-    process.exit(1);
+  for (const file of readdirSync("migrations").filter((f) => f.endsWith(".sql")).sort()) {
+    const applied = spawnSync(
+      process.execPath,
+      [WRANGLER, "d1", "execute", "ensign-support", "--local", "--persist-to", state, "--file", `migrations/${file}`, "-y"],
+      { stdio: "inherit" },
+    );
+    if (applied.status !== 0) {
+      console.error("Could not set up the test database.");
+      process.exit(1);
+    }
   }
 }
 

@@ -123,6 +123,7 @@ export const suburbSchema = z.object({ participantSuburb: suburb });
 export const supportSchema = z.object({
   service: z.enum(ids(SERVICES), { error: "Choose a service" }),
   planType: z.enum(ids(PLAN_TYPES), { error: "Choose how the NDIS plan is managed" }),
+  planManager: optionalText("the plan manager details", 300),
   reason: text("a short reason for the referral", 1000),
 });
 

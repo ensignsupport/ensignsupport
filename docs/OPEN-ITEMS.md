@@ -51,6 +51,12 @@ Owner in brackets. Nothing here is fixed silently: each one waits for the owner'
 - Which email address replies and alerts come from. Who receives alerts: Andrew only (Allen, 2 Oct 2026)
 - **Business name registration.** The site uses "Ensign Support Services" (Allen confirmed). The questionnaire says the registered business name on Andrew's ABN is "Ensign Support Coordination". Before launch Andrew should make sure "Ensign Support Services" is registered as a business name on his ABN (ASIC business names register), or the site uses the registered name.
 
+17. **Suburb and postcode: one field or two (raised by Anand, 26 Oct).** Step 2 of the referral form has a single "Suburb and postcode" box that must hold both, so "4215" on its own is refused with "Enter the suburb and the 4 digit postcode, for example Springfield 4300". People will type just the postcode, as Anand did. Suggestion: two boxes, one for the suburb and one for the postcode, joined back together before saving. The database keeps one `participant_suburb` column either way, so nothing changes behind the form and the service area check is unaffected. Against it: the approved design has one field, and the enquiry form has no address at all, so the two forms would look less alike. Allen's call, since the design pack is the source of truth.
+
+18. **Plan manager details (asked for by Andrew, 16 Nov).** Step 3 of the referral form now shows one optional free text box, "Plan manager details", only when the plan is plan-managed. Andrew asked for it so he can find the plan manager from the name. Two things for Allen:
+    - The Collection Notice beside the form and the privacy policy both describe what we collect about the participant and the referrer. Neither mentions that we now also collect a third party's contact details, the plan manager's. The wording needs a line for it.
+    - The box is optional, so a referrer who does not know the plan manager is never blocked. If Andrew wants it required, that is a one line change.
+
 ## Blocks go live: the privacy policy still names Netlify (Allen and Andrew)
 
 The site moved to Cloudflare on 26 October (docs/decisions/0008). The privacy

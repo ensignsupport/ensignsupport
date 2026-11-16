@@ -1,12 +1,12 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { getPlatformProxy } from "wrangler";
 
 /**
  * A throwaway D1 for the tests. Wrangler reads wrangler.jsonc and hands back
  * the same DB binding the Worker gets, run locally, so the tests talk to real
  * D1 through the real binding. Nothing is written to disk (persist: false), so
- * every run starts empty. The schema is the one that ships
- * (migrations/0001_schema.sql), so the tests check the real thing.
+ * every run starts empty. The schema is the one that ships (every file in
+ * migrations/, in order), so the tests check the real thing.
  */
 
 /**
@@ -62,11 +62,16 @@ const TABLES = [
   "rate_limits",
 ];
 
-export async function startDatabase(schema = "migrations/0001_schema.sql"): Promise<TestDatabase> {
+export async function startDatabase(dir = "migrations"): Promise<TestDatabase> {
   const platform = await getPlatformProxy<{ DB: D1Database }>({ persist: false });
   const db = platform.env.DB;
 
-  for (const statement of statements(readFileSync(schema, "utf8"))) {
+  const schema = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .map((f) => readFileSync(`${dir}/${f}`, "utf8"))
+    .join(";\n");
+  for (const statement of statements(schema)) {
     await db.prepare(statement).run();
   }
 

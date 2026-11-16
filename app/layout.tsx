@@ -32,6 +32,8 @@ export const metadata: Metadata = {
     "Ensign Support Services provides NDIS support coordination and psychosocial recovery coaching for self-managed and plan-managed participants in South East Queensland.",
   applicationName: site.name,
   formatDetection: { telephone: false, email: false, address: false },
+  // Proves to Google Search Console that we own the domain.
+  verification: { google: "vRew6Rv-RqI-8PpEzZ2FGAF1_Kyrs4b9z_WB63TrRq4" },
   // Not indexed until launch (see app/robots.ts).
   robots: process.env.SITE_INDEXING === "true" ? undefined : { index: false, follow: false },
 };

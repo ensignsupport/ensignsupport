@@ -546,6 +546,12 @@ export function ReferralsBoard({
                       <dd>{serviceLabel(sel.service)}</dd>
                       <dt>Plan type</dt>
                       <dd>{planLabel(sel.planType)}</dd>
+                      {sel.planType === "plan_managed" ? (
+                        <>
+                          <dt>Plan manager</dt>
+                          <dd>{detail.planManager ?? "Not provided"}</dd>
+                        </>
+                      ) : null}
                       <dt>Reason</dt>
                       <dd className={styles.dlLong}>{detail.reason}</dd>
                     </dl>

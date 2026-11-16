@@ -37,6 +37,7 @@ const PRO = {
   pEmail: "participant.one@example.test",
   pPref: "Their sister, 0422 333 444",
   suburb: "Springfield 4300",
+  pm: "Test Plan Co, accounts@planco.example.test, 0433 444 555",
   reason: "Unique reason text 7f3a for the referral test.",
 };
 
@@ -82,6 +83,8 @@ test("professional referral: every step, saved exactly, alert has no details", a
   await page.getByRole("radio", { name: /^Both/ }).check({ force: true });
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await page.getByRole("radio", { name: "Plan-managed" }).check({ force: true });
+  // The plan manager box appears only once the plan is plan-managed.
+  await page.getByLabel("Plan manager details (optional)").fill(PRO.pm);
   await page.getByLabel("In a sentence or two, what would help most right now?").fill(PRO.reason);
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -111,6 +114,7 @@ test("professional referral: every step, saved exactly, alert has no details", a
     participant_email: PRO.pEmail,
     participant_suburb: PRO.suburb,
     plan_type: "plan_managed",
+    plan_manager: PRO.pm,
     service: "both",
     // Stored as 1: SQLite has no boolean type, so the schema uses an integer
     // with a check that it is always 1. Consent still cannot be false.
@@ -151,6 +155,7 @@ test("self referral: no participant contact fields, their own details are stored
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio", { name: /^Psychosocial recovery coaching/ }).check({ force: true });
   await page.getByRole("radio", { name: "Self-managed" }).check({ force: true });
+  await expect(page.getByLabel("Plan manager details (optional)")).toHaveCount(0);
   await page.getByLabel(/what would help most/).fill("Self referral test 91b2.");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel(/agree to (this referral|send these details)/).check();
@@ -167,6 +172,7 @@ test("self referral: no participant contact fields, their own details are stored
     participant_preferred_contact: null,
     participant_suburb: "Ipswich 4305",
     plan_type: "self_managed",
+    plan_manager: null,
     service: "recovery_coaching",
     heard_via: null,
   });

@@ -36,6 +36,7 @@ type Values = {
   participantSuburb: string;
   service: string;
   planType: string;
+  planManager: string;
   reason: string;
   consent: boolean;
   heardVia: string;
@@ -55,6 +56,7 @@ const EMPTY: Values = {
   participantSuburb: "",
   service: "",
   planType: "",
+  planManager: "",
   reason: "",
   consent: false,
   heardVia: "",
@@ -78,6 +80,7 @@ const FIELD_STEP: Record<string, number> = {
   participantSuburb: 3,
   service: 4,
   planType: 4,
+  planManager: 4,
   reason: 4,
   consent: 5,
   heardVia: 5,
@@ -158,6 +161,7 @@ export function ReferralForm() {
           [HONEYPOT]: values.trap,
           submissionId,
           referrerOrgRole: values.referrerType === "professional" ? values.referrerOrgRole : undefined,
+          planManager: values.planType === "plan_managed" ? values.planManager : undefined,
           heardVia: values.heardVia || undefined,
         }),
       });
@@ -358,13 +362,20 @@ export function ReferralForm() {
                 <div className={styles.planChoices}>
                   {PLAN_TYPES.map((o, i) => (
                     <label key={o.id} className={styles.choice}>
-                      <input className={styles.radio} type="radio" name="planType" id={i === 0 ? "planType" : undefined} value={o.id} checked={values.planType === o.id} onChange={() => set("planType", o.id)} />
+                      <input className={styles.radio} type="radio" name="planType" id={i === 0 ? "planType" : undefined} value={o.id} checked={values.planType === o.id} onChange={() => {
+                        set("planType", o.id);
+                        // Asked for only when plan-managed, so switching back never sends a stale answer.
+                        if (o.id !== "plan_managed") set("planManager", "");
+                      }} />
                       <span className={styles.dot} aria-hidden="true" />
                       <span className={styles.choiceTitle}>{o.title}</span>
                     </label>
                   ))}
                 </div>
               </fieldset>
+              {values.planType === "plan_managed" ? (
+                <TextField id="planManager" label="Plan manager details" optional multiline rows={3} placeholder="Name, and email or phone if you have them" hint="The plan manager’s name on its own is enough." value={values.planManager} error={errors.planManager} onChange={(v) => set("planManager", v)} />
+              ) : null}
               <TextField id="reason" label="In a sentence or two, what would help most right now?" multiline rows={4} placeholder="A short reason for the referral is enough." hint="Only write what we need to know to get started. You do not need to give a diagnosis." value={values.reason} error={errors.reason} onChange={(v) => set("reason", v)} />
               <div className={styles.actions}>
                 {backButton}

@@ -47,6 +47,7 @@ export type ReferralDetail = {
   participantPreferredContact: string | null;
   participantPhone: string;
   participantEmail: string;
+  planManager: string | null;
   reason: string;
   heardVia: string | null;
   notes: NoteLine[];
@@ -88,11 +89,12 @@ export async function referralDetail(ref: string): Promise<ReferralDetail | null
     participant_preferred_contact: string | null;
     participant_phone: string;
     participant_email: string;
+    plan_manager: string | null;
     reason: string;
     heard_via: string | null;
   }>(
     `SELECT id, referrer_phone, referrer_email, participant_preferred_contact, participant_phone,
-            participant_email, reason, heard_via
+            participant_email, plan_manager, reason, heard_via
        FROM referrals WHERE ref = ?`,
     [ref],
   );
@@ -114,6 +116,7 @@ export async function referralDetail(ref: string): Promise<ReferralDetail | null
     participantPreferredContact: found.participant_preferred_contact,
     participantPhone: found.participant_phone,
     participantEmail: found.participant_email,
+    planManager: found.plan_manager,
     reason: found.reason,
     heardVia: found.heard_via,
     notes: notes.map((n) => ({ id: n.id, body: n.body, at: new Date(n.created_at).toISOString() })),
