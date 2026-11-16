@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { site } from "@/lib/site";
 import { first, query, run } from "./db";
 import { log, logError } from "./log";
 
@@ -17,7 +18,7 @@ import { log, logError } from "./log";
 
 export type OutboxKind = "new_referral" | "new_enquiry" | "daily_reminder" | "enquiry_reply" | "login_lockout";
 
-type Message = { to: string[]; subject: string; text: string; replyTo?: string };
+type Message = { to: string[]; subject: string; text: string; html?: string; replyTo?: string };
 
 const BRISBANE = new Intl.DateTimeFormat("en-AU", {
   timeZone: "Australia/Brisbane",
@@ -43,6 +44,43 @@ export function emailReady(): boolean {
   );
 }
 
+/**
+ * The frame the alerts to Andrew share. Written as tables with the styles on
+ * each tag, because mail clients drop stylesheets, and the colours are spelled
+ * out because an email cannot read a CSS variable. They are the brand's own,
+ * taken from app/tokens.css: indigo-950 for the band, ink for the words,
+ * indigo-900 for the button, and the pill shape every button on the site has.
+ *
+ * Andrew's replies to the public are deliberately not wrapped in this. A
+ * person's answer should read like a person wrote it, not like a notice.
+ */
+function frame(lead: string, action?: { href: string; label: string }): string {
+  const button = action
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;"><tr>
+           <td style="background:#15294A;border-radius:999px;">
+             <a href="${action.href}" style="display:inline-block;padding:12px 24px;color:#FFFFFF;font-size:14px;font-weight:600;text-decoration:none;">${action.label}</a>
+           </td></tr></table>`
+    : "";
+  return `<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:0;background:#FAFBFC;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFBFC;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#FFFFFF;border:1px solid #E4E8ED;border-radius:14px;overflow:hidden;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+<tr><td style="background:#0F1E33;padding:18px 28px;">
+<span style="color:#FFFFFF;font-size:16px;font-weight:600;letter-spacing:-0.01em;">${site.name}</span>
+</td></tr>
+<tr><td style="padding:28px;color:#111820;font-size:15px;line-height:1.6;">
+<p style="margin:0;">${lead}</p>
+${button}
+</td></tr>
+<tr><td style="padding:0 28px 26px;">
+<p style="margin:0 0 10px;color:#556274;font-size:12px;line-height:1.5;">This email has no personal details in it, to keep them private. Sign in to the admin area to read them.</p>
+<p style="margin:0;color:#7A8390;font-size:12px;">${site.name} &middot; ABN ${site.abn}</p>
+</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 function compose(kind: Exclude<OutboxKind, "enquiry_reply">, ref: string | null, count?: number): Message {
   const footer = "\n\nThis email has no personal details in it, to keep them private. Sign in to the admin area to read them.";
   if (kind === "new_referral") {
@@ -50,6 +88,10 @@ function compose(kind: Exclude<OutboxKind, "enquiry_reply">, ref: string | null,
       to: recipients(),
       subject: `New referral ${ref}`,
       text: `A new referral (${ref}) has come in through the website.\n\nOpen it: ${siteUrl()}/admin/referrals?ref=${ref}${footer}`,
+      html: frame(`A new referral (<strong>${ref}</strong>) has come in through the website.`, {
+        href: `${siteUrl()}/admin/referrals?ref=${ref}`,
+        label: "Open the referral",
+      }),
     };
   }
   if (kind === "new_enquiry") {
@@ -57,6 +99,10 @@ function compose(kind: Exclude<OutboxKind, "enquiry_reply">, ref: string | null,
       to: recipients(),
       subject: `New enquiry ${ref}`,
       text: `A new enquiry (${ref}) has come in through the Contact page.\n\nOpen it: ${siteUrl()}/admin/enquiries?ref=${ref}${footer}`,
+      html: frame(`A new enquiry (<strong>${ref}</strong>) has come in through the Contact page.`, {
+        href: `${siteUrl()}/admin/enquiries?ref=${ref}`,
+        label: "Open the enquiry",
+      }),
     };
   }
   if (kind === "login_lockout") {
@@ -66,6 +112,10 @@ function compose(kind: Exclude<OutboxKind, "enquiry_reply">, ref: string | null,
       text:
         `At ${BRISBANE.format(new Date())} (Brisbane time) the admin sign in was locked for 15 minutes after several wrong passphrases.\n\n` +
         `If this was you, wait 15 minutes and try again. If it was not, someone may be guessing: tell Archway Automation so the passphrase can be changed.`,
+      html: frame(
+        `At <strong>${BRISBANE.format(new Date())}</strong> (Brisbane time) the admin sign in was locked for 15 minutes after several wrong passphrases.<br><br>` +
+          `If this was you, wait 15 minutes and try again. If it was not, someone may be guessing: tell Archway Automation so the passphrase can be changed.`,
+      ),
     };
   }
   const n = count ?? 0;
@@ -73,6 +123,10 @@ function compose(kind: Exclude<OutboxKind, "enquiry_reply">, ref: string | null,
     to: recipients(),
     subject: `${n} referral${n === 1 ? "" : "s"} still marked New`,
     text: `${n} referral${n === 1 ? " has" : "s have"} been marked New for more than 24 hours.\n\nOpen the list: ${siteUrl()}/admin/referrals?status=new${footer}`,
+    html: frame(`<strong>${n}</strong> referral${n === 1 ? " has" : "s have"} been marked New for more than 24 hours.`, {
+      href: `${siteUrl()}/admin/referrals?status=new`,
+      label: "Open the list",
+    }),
   };
 }
 
@@ -103,6 +157,7 @@ async function deliver(message: Message, idempotencyKey: string): Promise<string
       to: message.to,
       subject: message.subject,
       text: message.text,
+      ...(message.html ? { html: message.html } : {}),
       ...(message.replyTo ? { replyTo: message.replyTo } : {}),
     },
     { idempotencyKey },

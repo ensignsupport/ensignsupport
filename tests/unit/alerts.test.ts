@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
@@ -142,5 +142,23 @@ describe("alerts", () => {
     // Room for one only: it has to be the one that just came in.
     expect(await processOutbox(1)).toMatchObject({ sent: 1 });
     expect(await database.sql(`SELECT ref FROM email_outbox WHERE status = 'sent'`)).toEqual([{ ref: "R-3002" }]);
+  });
+
+  test("the alert to Andrew is in the brand, and still carries no personal details", async () => {
+    process.env.EMAIL_SINK_FILE = sink;
+    const { processOutbox } = await import("@/lib/server/email");
+    // A real referral sits in the database, so anything that leaked would show.
+    await addReferral(30);
+    await database.sql(`INSERT INTO email_outbox (kind, ref) VALUES ('new_referral', 'R-4001')`);
+
+    await processOutbox();
+    const alert = lines().find((m) => m.subject === "New referral R-4001");
+    expect(alert.html).toContain("Ensign Support Services");
+    // The band colour from app/tokens.css, spelled out because email has no variables.
+    expect(alert.html).toContain("#0F1E33");
+    expect(alert.html).toContain("/admin/referrals?ref=R-4001");
+    expect(alert.html).not.toMatch(/Secret|secret|0400|Springfield/);
+    // Kept so the design can be looked at in a browser without sending anything.
+    writeFileSync(path.join(__dirname, "..", "..", "test-results", "alert-preview.html"), alert.html);
   });
 });
