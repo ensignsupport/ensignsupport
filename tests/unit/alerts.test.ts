@@ -120,4 +120,27 @@ describe("alerts", () => {
     expect(alert.to).toEqual(["andrew@example.test"]);
     expect(alert.text).toMatch(/Brisbane time/);
   });
+
+  test("a reminder is dropped, not sent, when there is nothing left to report", async () => {
+    process.env.EMAIL_SINK_FILE = sink;
+    const { processOutbox } = await import("@/lib/server/email");
+    // Queued days ago, when referrals were waiting. They have all been dealt with since.
+    await database.sql(`INSERT INTO email_outbox (kind) VALUES ('daily_reminder')`);
+
+    expect(await processOutbox()).toMatchObject({ sent: 0, failed: 0 });
+    expect(lines().filter((m) => m.subject === "0 referrals still marked New")).toHaveLength(0);
+    // Marked done so it is never tried again, with no provider id because nothing was sent.
+    expect(await database.sql(`SELECT status, provider_id FROM email_outbox`)).toEqual([{ status: "sent", provider_id: null }]);
+  });
+
+  test("the alert for what just happened goes out first, ahead of a backlog", async () => {
+    process.env.EMAIL_SINK_FILE = sink;
+    const { processOutbox } = await import("@/lib/server/email");
+    await database.sql(`INSERT INTO email_outbox (kind, ref, created_at) VALUES ('new_referral', 'R-3001', ?)`, timeAgo(48));
+    await database.sql(`INSERT INTO email_outbox (kind, ref) VALUES ('new_referral', 'R-3002')`);
+
+    // Room for one only: it has to be the one that just came in.
+    expect(await processOutbox(1)).toMatchObject({ sent: 1 });
+    expect(await database.sql(`SELECT ref FROM email_outbox WHERE status = 'sent'`)).toEqual([{ ref: "R-3002" }]);
+  });
 });

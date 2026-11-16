@@ -134,6 +134,12 @@ async function composeReply(messageId: number): Promise<Message | null> {
 /**
  * Sends every alert still waiting. Safe to run at any time: each alert carries
  * an idempotency key, so a retry never sends the same alert twice.
+ *
+ * Newest first, because this runs right after someone sends a form or a reply
+ * and that alert is the one Andrew needs now. Oldest first put it behind the
+ * backlog, so a referral sat unannounced until the hour turned over. Anything
+ * older still goes out, on this run if it fits or on the hourly job, which
+ * takes 50 at a time.
  */
 export async function processOutbox(limit = 20): Promise<{ sent: number; failed: number; waiting: number }> {
   if (!emailReady()) {
@@ -145,7 +151,7 @@ export async function processOutbox(limit = 20): Promise<{ sent: number; failed:
   const rows = await query<{ id: number; kind: OutboxKind; ref: string | null; attempts: number; message_id: number | null }>(
     `SELECT id, kind, ref, attempts, message_id FROM email_outbox
       WHERE status = 'pending' AND attempts < 8
-      ORDER BY created_at LIMIT ?`,
+      ORDER BY created_at DESC LIMIT ?`,
     [limit],
   );
   let sent = 0;
@@ -161,6 +167,17 @@ export async function processOutbox(limit = 20): Promise<{ sent: number; failed:
               )
             )?.count ?? 0)
           : undefined;
+      // The count is read now, not when the reminder was queued, so a reminder
+      // held up by an outage or a missing setting can arrive with nothing left
+      // to report. Andrew never gets an email saying 0.
+      if (row.kind === "daily_reminder" && count === 0) {
+        await run(
+          `UPDATE email_outbox SET status = 'sent', sent_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
+          [row.id],
+        );
+        log("email.reminder_dropped", { ref: row.ref });
+        continue;
+      }
       let message: Message | null;
       if (row.kind === "enquiry_reply") {
         message = row.message_id ? await composeReply(row.message_id) : null;
