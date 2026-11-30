@@ -35,7 +35,7 @@
 
 /* The whole lockup is one file now, so the tile and the typed wordmark are gone. */
 .logoImg {
-  height: calc(34 * var(--px-ui));
+  height: calc(52 * var(--px-ui));
   width: auto;
   flex: 0 0 auto;
 }
@@ -156,6 +156,6 @@
   }
 
   .logoImg {
-    height: calc(28 * var(--px-ui));
+    height: calc(42 * var(--px-ui));
   }
 }

@@ -39,7 +39,7 @@
 }
 
 .brandImg {
-  height: calc(36 * var(--px-ui));
+  height: calc(52 * var(--px-ui));
   width: auto;
 }
 
