@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { nav, site } from "@/lib/site";
-import { ChevronRight, CloseIcon, FlagMark, MailIcon, MenuIcon } from "./icons";
+import { ChevronRight, CloseIcon, MailIcon, MenuIcon } from "./icons";
 import { PillLink } from "./PillButton";
+import logo from "@/assets/logo.svg";
 import styles from "./SiteHeader.module.css";
 
 function isCurrent(pathname: string, href: string) {
@@ -53,12 +55,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" aria-label={`${site.name} home`} className={styles.logo}>
-          <span className={styles.logoTile}>
-            <FlagMark size={20} />
-          </span>
-          <span className={styles.wordmark}>
-            Ensign <span className={styles.wordmarkSecond}>Support Services</span>
-          </span>
+          <Image src={logo} alt="" className={styles.logoImg} priority />
         </Link>
 
         <nav className={styles.nav} aria-label="Main">

@@ -23,33 +23,19 @@
 
 .brand {
   display: flex;
-  align-items: center;
-  gap: calc(10 * var(--px-ui));
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--px-ui));
   padding: 0 calc(8 * var(--px-ui));
   text-decoration: none;
 }
 
-.brandTile {
-  width: calc(36 * var(--px-ui));
-  height: calc(36 * var(--px-ui));
-  border-radius: calc(10 * var(--px-ui));
-  background: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.brandImg {
+  height: calc(30 * var(--px-ui));
+  width: auto;
 }
 
-.brandText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
 
-.brandName {
-  font-weight: 600;
-  font-size: calc(15 * var(--px-ui));
-  color: var(--white);
-}
 
 .brandSub {
   font-size: calc(12 * var(--px-ui));

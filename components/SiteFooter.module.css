@@ -38,19 +38,11 @@
   color: var(--ink);
 }
 
-.brandTop {
-  font-weight: 600;
-  font-size: calc(15 * var(--px-text));
-  letter-spacing: 0.16em;
+.brandImg {
+  height: calc(36 * var(--px-ui));
+  width: auto;
 }
 
-.brandBottom {
-  font-weight: 500;
-  font-size: calc(9.5 * var(--px-ui));
-  letter-spacing: 0.22em;
-  color: var(--ink-2);
-  margin-top: calc(4 * var(--px-ui));
-}
 
 .blurb {
   margin: calc(34 * var(--px-gap)) 0 0;

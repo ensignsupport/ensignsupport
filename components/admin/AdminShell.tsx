@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { idleSignOutAction, keepAliveAction, signOutAction } from "@/app/admin/actions";
-import { AdminFlag, EnquiriesIcon, ReferralsIcon, SignOutIcon, ViewSiteIcon } from "./AdminIcons";
+import { EnquiriesIcon, ReferralsIcon, SignOutIcon, ViewSiteIcon } from "./AdminIcons";
+import logo from "@/assets/logo-reverse.svg";
 import styles from "./admin.module.css";
 
 const IDLE_MS = 15 * 60_000;
@@ -88,14 +90,9 @@ export function AdminShell({
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <Link href="/admin/referrals" className={styles.brand} prefetch={false}>
-          <span className={styles.brandTile}>
-            <AdminFlag />
-          </span>
-          <span className={styles.brandText}>
-            <span className={styles.brandName}>Ensign</span>
-            <span className={styles.brandSub}>Admin</span>
-          </span>
+        <Link href="/admin/referrals" aria-label="Ensign Support Services admin" className={styles.brand} prefetch={false}>
+          <Image src={logo} alt="" className={styles.brandImg} />
+          <span className={styles.brandSub}>Admin</span>
         </Link>
         <nav className={styles.sideNav} aria-label="Admin">
           <Link

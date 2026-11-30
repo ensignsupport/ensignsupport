@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { nav, site } from "@/lib/site";
 import { ExternalArrow, MailIcon } from "./icons";
+import logo from "@/assets/logo.svg";
 import styles from "./SiteFooter.module.css";
 
 // Ensign has no social media and no public phone number, so email is the only contact icon.
@@ -13,8 +15,7 @@ export function SiteFooter() {
       <div className={styles.grid}>
         <div className={styles.brand}>
           <Link href="/" aria-label={`${site.name} home`} className={styles.brandLink}>
-            <span className={styles.brandTop}>ENSIGN</span>
-            <span className={styles.brandBottom}>SUPPORT SERVICES</span>
+            <Image src={logo} alt="" className={styles.brandImg} />
           </Link>
           <p className={styles.blurb}>{site.tagline}</p>
           <div className={styles.social}>

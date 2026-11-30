@@ -33,27 +33,14 @@
   color: var(--ink);
 }
 
-.logoTile {
-  width: calc(40 * var(--px-ui));
-  height: calc(40 * var(--px-ui));
-  border-radius: calc(11 * var(--px-ui));
-  background: var(--indigo-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* The whole lockup is one file now, so the tile and the typed wordmark are gone. */
+.logoImg {
+  height: calc(34 * var(--px-ui));
+  width: auto;
   flex: 0 0 auto;
 }
 
-.wordmark {
-  font-weight: 600;
-  font-size: calc(20 * var(--px-ui));
-  letter-spacing: -0.02em;
-}
 
-.wordmarkSecond {
-  font-weight: 500;
-  color: var(--ink-2);
-}
 
 .nav {
   display: flex;
@@ -168,7 +155,7 @@
     display: block;
   }
 
-  .wordmark {
-    font-size: calc(17 * var(--px-ui));
+  .logoImg {
+    height: calc(28 * var(--px-ui));
   }
 }
