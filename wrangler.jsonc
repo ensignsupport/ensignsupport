@@ -24,6 +24,13 @@
   "observability": {
     "enabled": true
   },
+  // The live hostnames. They were only ever set in the dashboard, so every
+  // deploy warned that it was removing them. Listing them here makes the two
+  // agree. The workers.dev address is separate and is toggled in the dashboard.
+  "routes": [
+    { "pattern": "ensignsupport.com.au", "zone_name": "ensignsupport.com.au", "custom_domain": true },
+    { "pattern": "www.ensignsupport.com.au", "zone_name": "ensignsupport.com.au", "custom_domain": true }
+  ],
   // The hourly alerts job: sends anything still waiting in the outbox, and at
   // 8am Brisbane time queues the daily reminder. Cron runs on UTC, so hourly
   // is what makes a Brisbane 8am possible.
