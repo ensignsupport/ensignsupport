@@ -10,7 +10,15 @@ import { indexingOn } from "@/lib/site";
  */
 export default function robots(): MetadataRoute.Robots {
   if (!indexingOn()) {
-    return { rules: { userAgent: "*", disallow: "/" } };
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+        // Temporary: shows what the build actually read, so a stuck switch can
+        // be told apart from a stale deploy. Delete once indexing is on.
+        other: { "Build-Read-Site-Indexing": JSON.stringify(process.env.SITE_INDEXING ?? null) },
+      },
+    };
   }
   const base = (process.env.SITE_URL ?? process.env.URL ?? "").replace(/\/$/, "");
   return {
