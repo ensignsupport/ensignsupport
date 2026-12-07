@@ -28,6 +28,15 @@ export const nav = [
   { href: "/referral", label: "Referral" },
 ] as const;
 
+/**
+ * Whether search engines may index this build. Tolerant of the stray space or
+ * capital letter a dashboard field picks up: a strict === "true" once cost us a
+ * deploy that looked clean and changed nothing.
+ */
+export function indexingOn(): boolean {
+  return (process.env.SITE_INDEXING ?? "").trim().toLowerCase() === "true";
+}
+
 export function isPlaceholder(value: string): boolean {
   return PLACEHOLDER.test(value);
 }

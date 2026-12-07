@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { site } from "@/lib/site";
+import { indexingOn, site } from "@/lib/site";
 import "./globals.css";
 
 // Self-hosted fonts. Nothing is loaded from Google at runtime.
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   // Proves to Google Search Console that we own the domain.
   verification: { google: "vRew6Rv-RqI-8PpEzZ2FGAF1_Kyrs4b9z_WB63TrRq4" },
   // Not indexed until launch (see app/robots.ts).
-  robots: process.env.SITE_INDEXING === "true" ? undefined : { index: false, follow: false },
+  robots: indexingOn() ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
