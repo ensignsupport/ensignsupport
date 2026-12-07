@@ -24,6 +24,12 @@ export default function robots(): MetadataRoute.Robots {
             ["SITE_INDEXING", "SITE_URL", "ALERT_TO", "HASH_SALT", "CRON_SECRET", "ADMIN_PASSWORD"]
               .filter((key) => process.env[key])
               .join(",") || "none",
+          // Quoted, so a stray space or odd character in a saved name shows up.
+          "Build-Saw-Matching":
+            Object.keys(process.env)
+              .filter((key) => /site|index/i.test(key))
+              .map((key) => JSON.stringify(key))
+              .join(" ") || "none",
         },
       },
     };
