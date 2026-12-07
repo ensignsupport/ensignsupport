@@ -98,14 +98,20 @@ and is never indexed.
   `robots.txt`, `sitemap.xml` and every canonical link are prerendered at build
   time. The separate `SITE_URL` secret under Variables and Secrets is what the
   alert emails use for their admin links, so it has to be set too.
-- Still to do on Search Console: press Submit again on `/sitemap.xml`, which
-  failed with "Couldn't fetch" while the site was closed to crawlers.
+- Search Console has read `/sitemap.xml` and found all 6 pages, 7 Dec. Watch
+  **Pages**, not Sitemaps: discovered is not the same as indexed, and indexing
+  takes days to weeks.
 - One Worker serves both the custom domain and the workers.dev address, so the
   same `robots.txt` opens both. Canonical links point every page at
-  ensignsupport.com.au, but turning the workers.dev route off is cleaner. Do
-  that only after `routes` are added to `wrangler.jsonc`: the config has none
-  today, so every deploy warns that it is removing both custom domains, and
-  workers.dev is the only way back in if that ever takes effect.
+  ensignsupport.com.au, so turning the workers.dev route off is cleaner and is
+  now safe to do: both hostnames are listed in `wrangler.jsonc`, so a deploy no
+  longer threatens to remove them.
+- **Next.js security, dated.** On 15 December Vercel publish a release covering
+  eight high severity issues, and they have said it lands on the 16.5 line
+  only. We are on 16.4.6, which carries the November fixes, so there is nothing
+  outstanding today. Moving 16.4 to 16.5 is a minor upgrade and wants the full
+  check list plus a look at the site, so it is worth doing before the 15th
+  rather than under pressure on the day.
 - Resend account, and Ensign's domain verified in Resend (needs access to the DNS for ensignsupport.com.au)
 - Turn on two-step sign in (MFA) for the Cloudflare account that holds the Worker and the D1 database: it will hold referral data
 - Before launch: delete the test referrals and enquiries made on the dev site
