@@ -29,12 +29,16 @@ export const nav = [
 ] as const;
 
 /**
- * Whether search engines may index this build. Tolerant of the stray space or
- * capital letter a dashboard field picks up: a strict === "true" once cost us a
- * deploy that looked clean and changed nothing.
+ * Whether search engines may index this build. Flip this line and deploy.
+ *
+ * This used to read a SITE_INDEXING build variable in the Cloudflare
+ * dashboard. That row was saved as both a plain variable and a secret, deleted
+ * and re-added, and never once reached the build container, while the five
+ * names beside it in the same list all did. The switch lives here instead, in
+ * version control, where a change is visible and cannot fail silently.
  */
 export function indexingOn(): boolean {
-  return (process.env.SITE_INDEXING ?? "").trim().toLowerCase() === "true";
+  return true;
 }
 
 export function isPlaceholder(value: string): boolean {

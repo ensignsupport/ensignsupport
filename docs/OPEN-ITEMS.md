@@ -88,20 +88,24 @@ and is never indexed.
 
 - ~~Netlify Database~~ replaced by the Cloudflare D1 database `ensign-support` (Oceania region), created 26 Oct. Apply the schema with `npx wrangler d1 migrations apply ensign-support --remote`.
 - Worker secrets to set, none of which carry over from Netlify: `ADMIN_PASSWORD`, `HASH_SALT` (new, and now required), `CRON_SECRET` (new, for the hourly alerts job), `SITE_URL`, `ALERT_TO`, and `RESEND_API_KEY` and `EMAIL_FROM` once Resend is set up (see SPEC.md, Settings). At launch: change `SITE_URL` to the live address.
-- Turning on indexing at launch, once Allen says lock. `robots.txt`, `sitemap.xml`
-  and every page's canonical link are prerendered at build time, so the values
-  that matter are the **build** variables in Workers Builds, not the Worker's
-  runtime secrets. In the Worker's Settings, under Build, set `SITE_URL` to
-  `https://ensignsupport.com.au` (it is the workers.dev address today) and add
-  `SITE_INDEXING` with the value `true`, then start a new deployment: a settings
-  change on its own does not rebuild. Separately update the `SITE_URL` secret
-  under Variables and Secrets, which is what the alert emails use for their
-  admin links. Check afterwards that `/robots.txt` no longer says `Disallow: /`
-  and that `/sitemap.xml` lists ensignsupport.com.au, then press Submit again on
-  `/sitemap.xml` in Search Console. One Worker serves both the custom domain and
-  the workers.dev address, so the same `robots.txt` opens both: the canonical
-  links point every page at ensignsupport.com.au, but turning the workers.dev
-  route off at launch is cleaner.
+- Indexing is **on**. The switch is `indexingOn()` in `lib/site.ts`, a plain
+  line in version control. Set it to `false` and deploy to close the site again.
+  It is not an environment variable: a `SITE_INDEXING` row in the Workers Builds
+  variables was saved as both a plain variable and a secret, deleted and
+  re-added, and never once reached the build container, while the five names
+  beside it in the same list all did. That row can be deleted; it does nothing.
+  `SITE_URL` in the same list does work and is still needed, because
+  `robots.txt`, `sitemap.xml` and every canonical link are prerendered at build
+  time. The separate `SITE_URL` secret under Variables and Secrets is what the
+  alert emails use for their admin links, so it has to be set too.
+- Still to do on Search Console: press Submit again on `/sitemap.xml`, which
+  failed with "Couldn't fetch" while the site was closed to crawlers.
+- One Worker serves both the custom domain and the workers.dev address, so the
+  same `robots.txt` opens both. Canonical links point every page at
+  ensignsupport.com.au, but turning the workers.dev route off is cleaner. Do
+  that only after `routes` are added to `wrangler.jsonc`: the config has none
+  today, so every deploy warns that it is removing both custom domains, and
+  workers.dev is the only way back in if that ever takes effect.
 - Resend account, and Ensign's domain verified in Resend (needs access to the DNS for ensignsupport.com.au)
 - Turn on two-step sign in (MFA) for the Cloudflare account that holds the Worker and the D1 database: it will hold referral data
 - Before launch: delete the test referrals and enquiries made on the dev site
