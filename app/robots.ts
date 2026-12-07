@@ -16,7 +16,15 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/",
         // Temporary: shows what the build actually read, so a stuck switch can
         // be told apart from a stale deploy. Delete once indexing is on.
-        other: { "Build-Read-Site-Indexing": JSON.stringify(process.env.SITE_INDEXING ?? null) },
+        other: {
+          "Build-Read-Site-Indexing": JSON.stringify(process.env.SITE_INDEXING ?? null),
+          // Names only, never values. Says whether the build container gets the
+          // dashboard list at all, or only some of it.
+          "Build-Saw-Keys":
+            ["SITE_INDEXING", "SITE_URL", "ALERT_TO", "HASH_SALT", "CRON_SECRET", "ADMIN_PASSWORD"]
+              .filter((key) => process.env[key])
+              .join(",") || "none",
+        },
       },
     };
   }
