@@ -9,5 +9,9 @@ export default function robots(): MetadataRoute.Robots {
   if (process.env.SITE_INDEXING !== "true") {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
-  return { rules: { userAgent: "*", allow: "/", disallow: "/admin" } };
+  const base = (process.env.SITE_URL ?? process.env.URL ?? "").replace(/\/$/, "");
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: "/admin" },
+    ...(base ? { sitemap: `${base}/sitemap.xml` } : {}),
+  };
 }
